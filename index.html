@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PRAN Frooto — Real Mango, Real Refreshment</title>
+  <meta name="description" content="Bangladesh's No. 1 Mango Fruit Drink. Made with real Rajshahi mango pulp, Vitamin A enriched, zero artificial colors. Shot i Shuddho Maango!">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --frooto-yellow: #FFC107;
+      --frooto-orange: #FF5722;
+      --frooto-green: #4CAF50;
+      --frooto-dark: #1A0A00;
+      --frooto-gold: #FFD54F;
+      --frooto-deep: #E64A19;
+      --font-display: 'Playfair Display', serif;
+      --font-body: 'Inter', sans-serif;
+    }
+
+    html { scroll-behavior: auto; }
+
+    body {
+      background: var(--frooto-dark);
+      color: #fff;
+      font-family: var(--font-body);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: rgba(255,193,7,0.05); }
+    ::-webkit-scrollbar-thumb { background: rgba(255,193,7,0.4); border-radius: 2px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,193,7,0.7); }
+
+    canvas { image-rendering: -webkit-optimize-contrast; image-rendering: crisp-edges; }
+
+    .glass {
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .glass-dark {
+      background: rgba(26,10,0,0.6);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255,193,7,0.15);
+    }
+
+    .text-gradient-mango {
+      background: linear-gradient(135deg, #FFD54F 0%, #FF8F00 50%, #FF5722 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ── Progress bar ── */
+    #progress-bar {
+      position: fixed; top: 0; left: 0; height: 2px; z-index: 9999;
+      background: linear-gradient(90deg, #FFC107, #FF5722);
+      transform-origin: left; transform: scaleX(0); width: 100%;
+    }
+
+    /* ── Background gradient overlay ── */
+    #bg-gradient {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0;
+      background: linear-gradient(180deg, #FFC107 0%, #FF8F00 25%, #FF5722 55%, #BF360C 80%, #1A0A00 100%);
+      transition: opacity 0.3s;
+    }
+
+    /* ── Loader ── */
+    #loader {
+      position: fixed; inset: 0; z-index: 100;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: var(--frooto-dark);
+      transition: opacity 0.6s, visibility 0.6s;
+    }
+    #loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    #loader svg { width: 96px; height: 96px; }
+    #loader .loader-pct {
+      font-family: var(--font-display); color: var(--frooto-yellow);
+      font-size: 18px; font-weight: 900;
+    }
+    #loader .loader-label {
+      color: rgba(255,255,255,0.3); font-size: 10px;
+      letter-spacing: 0.4em; text-transform: uppercase; margin-top: 24px;
+    }
+    #loader .loader-count {
+      color: rgba(255,255,255,0.15); font-size: 10px; letter-spacing: 0.2em; margin-top: 8px;
+    }
+
+    /* ── Navbar ── */
+    #navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 90;
+      transform: translateY(-100%);
+      animation: navSlideIn 0.8s cubic-bezier(0.16,1,0.3,1) 0.3s forwards;
+    }
+    @keyframes navSlideIn { to { transform: translateY(0); } }
+    .nav-inner {
+      margin: 16px; border-radius: 16px; transition: all 0.5s; background: transparent;
+    }
+    .nav-inner.scrolled { background: transparent; border: none; box-shadow: none; }
+    .nav-content {
+      max-width: 1280px; margin: 0 auto; padding: 16px 24px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-logo { display: flex; align-items: center; gap: 12px; }
+    .nav-logo-icon {
+      width: 36px; height: 36px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #FFC107, #FF5722);
+      font-family: var(--font-display); font-size: 12px; font-weight: 900; color: #fff;
+    }
+    .nav-logo-text { font-family: var(--font-display); font-weight: 900; font-size: 18px; letter-spacing: -0.02em; }
+    .nav-links { display: none; gap: 32px; }
+    @media (min-width: 768px) { .nav-links { display: flex; } }
+    .nav-links button {
+      background: none; border: none; color: rgba(255,255,255,0.6); font-size: 14px;
+      cursor: pointer; transition: color 0.2s; letter-spacing: 0.03em; font-family: var(--font-body);
+    }
+    .nav-links button:hover { color: #fff; }
+    .nav-cta {
+      position: relative; overflow: hidden; border-radius: 12px; border: none; cursor: pointer;
+      padding: 10px 20px; font-weight: 700; font-size: 14px; color: #fff; font-family: var(--font-body);
+      background: linear-gradient(135deg, #FFC107 0%, #FF8F00 50%, #FF5722 100%);
+      box-shadow: 0 4px 20px rgba(255,87,34,0.3);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .nav-cta:hover { transform: scale(1.03); box-shadow: 0 6px 30px rgba(255,87,34,0.4); }
+    .nav-cta:active { transform: scale(0.97); }
+    .nav-cta-inner { display: flex; align-items: center; gap: 6px; position: relative; z-index: 1; }
+    .nav-cta-sep { width: 1px; height: 12px; background: rgba(255,255,255,0.4); }
+
+    /* ── Hero Canvas Section ── */
+    #hero-canvas { position: relative; height: 600vh; }
+    .hero-sticky {
+      position: sticky; top: 0; height: 100vh; width: 100%; overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0; z-index: 0;
+      background: radial-gradient(ellipse at 50% 45%, #FF8F00 0%, #E64A19 40%, #1A0A00 80%);
+    }
+    #sequence-canvas { position: absolute; inset: 0; z-index: 10; width: 100%; height: 100%; }
+    .hero-vignette {
+      position: absolute; inset: 0; z-index: 20; pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 45%, rgba(26,10,0,0.75) 100%);
+    }
+
+    /* ── Text Overlays ── */
+    .overlay-container { position: absolute; inset: 0; z-index: 30; }
+    /* Brand mark */
+    .brand-mark {
+      position: absolute; top: 96px; left: 32px;
+      opacity: 0; transform: translateX(-20px);
+      animation: brandIn 1s cubic-bezier(0.16,1,0.3,1) 0.3s forwards;
+    }
+    @media (min-width: 768px) { .brand-mark { left: 64px; } }
+    @keyframes brandIn { to { opacity: 1; transform: translateX(0); } }
+    .brand-top { display: flex; align-items: baseline; gap: 8px; }
+    .brand-top .pran {
+      color: var(--frooto-yellow); font-family: var(--font-display);
+      font-size: 12px; font-weight: 700; letter-spacing: 0.35em; text-transform: uppercase; opacity: 0.8;
+    }
+    .brand-top .sep { width: 1px; height: 12px; background: rgba(255,193,7,0.4); }
+    .brand-top .country { color: rgba(255,255,255,0.4); font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; }
+    .brand-frooto {
+      font-family: var(--font-display); font-weight: 900; font-size: clamp(56px, 10vw, 128px);
+      line-height: 0.95; letter-spacing: -0.04em; margin-top: 4px;
+    }
+
+    /* #1 badge */
+    .badge-one {
+      position: absolute; top: 112px; right: 32px;
+      opacity: 0; transform: scale(0.8);
+      animation: badgeIn 0.8s cubic-bezier(0.16,1,0.3,1) 0.8s forwards;
+    }
+    @media (min-width: 768px) { .badge-one { right: 64px; } }
+    @keyframes badgeIn { to { opacity: 1; transform: scale(1); } }
+    .badge-ring {
+      width: 80px; height: 80px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      background: conic-gradient(#FFC107 0deg, #FF5722 120deg, #FFC107 240deg, #FF5722 360deg);
+    }
+    @media (min-width: 768px) { .badge-ring { width: 96px; height: 96px; } }
+    .badge-inner {
+      width: calc(100% - 8px); height: calc(100% - 8px); border-radius: 50%;
+      background: var(--frooto-dark); display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+    }
+    .badge-inner .num { color: var(--frooto-yellow); font-family: var(--font-display); font-size: 18px; font-weight: 900; line-height: 1; }
+    .badge-inner .txt { color: rgba(255,255,255,0.6); font-size: 8px; letter-spacing: 0.1em; text-align: center; line-height: 1.3; }
+
+    /* Story overlays */
+    .story-overlay {
+      position: absolute; bottom: 80px; left: 32px; max-width: 480px;
+      opacity: 0; transform: translateY(20px);
+      transition: opacity 0.7s cubic-bezier(0.16,1,0.3,1), transform 0.7s cubic-bezier(0.16,1,0.3,1);
+    }
+    @media (min-width: 768px) { .story-overlay { left: 64px; } }
+    .story-overlay.active { opacity: 1; transform: translateY(0); }
+    .story-accent { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .story-accent .line { width: 20px; height: 1px; background: var(--frooto-yellow); }
+    .story-accent .label {
+      color: var(--frooto-yellow); font-size: 10px; letter-spacing: 0.4em;
+      text-transform: uppercase; font-weight: 500;
+    }
+    .story-headline {
+      font-family: var(--font-display); font-size: clamp(32px, 5vw, 56px);
+      font-weight: 900; line-height: 1.1; color: #fff;
+      text-shadow: 0 4px 30px rgba(0,0,0,0.5);
+    }
+    .story-subline {
+      margin-top: 12px; color: rgba(255,255,255,0.6); font-size: clamp(13px, 1.5vw, 16px);
+      line-height: 1.6; max-width: 360px;
+    }
+
+    /* Story dots */
+    .story-dots {
+      position: absolute; right: 32px; top: 50%; transform: translateY(-50%);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .story-dot {
+      height: 6px; border-radius: 3px; background: var(--frooto-yellow);
+      transition: width 0.4s cubic-bezier(0.16,1,0.3,1), opacity 0.3s;
+      opacity: 0.3; width: 6px;
+    }
+    .story-dot.active { width: 24px; opacity: 1; }
+
+    /* Price tag */
+    .price-tag {
+      position: absolute; bottom: 32px; right: 16px;
+      opacity: 0; transform: translateY(10px);
+      animation: priceIn 0.8s cubic-bezier(0.16,1,0.3,1) 1.2s forwards;
+    }
+    @media (min-width: 768px) { .price-tag { right: 32px; bottom: 32px; } }
+    @keyframes priceIn { to { opacity: 1; transform: translateY(0); } }
+    .price-tag-inner {
+      border-radius: 4px; padding: 3px 4px; text-align: right; background: transparent; border: 1px solid rgba(255,193,7,0.1);
+    }
+    .price-tag .label { color: rgba(255,255,255,0.4); font-size: 3px; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 1px; }
+    .price-tag .amount { color: var(--frooto-yellow); font-family: var(--font-display); font-size: 9px; font-weight: 900; }
+    .price-tag .size { color: rgba(255,255,255,0.4); font-size: 3px; }
+
+    /* Scroll cue */
+    .scroll-cue {
+      position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%); z-index: 40;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      animation: cueFade 3s ease 1.5s forwards;
+    }
+    @keyframes cueFade { 70% { opacity: 1; } 100% { opacity: 0; } }
+    .scroll-cue span { color: rgba(255,255,255,0.3); font-size: 10px; letter-spacing: 0.5em; text-transform: uppercase; }
+    .scroll-cue .line {
+      width: 1px; height: 40px;
+      background: linear-gradient(to bottom, rgba(255,193,7,0.5), transparent);
+      animation: scrollPulse 1.5s ease-in-out infinite;
+    }
+    @keyframes scrollPulse { 0%, 100% { height: 20px; } 50% { height: 40px; } }
+
+    /* Frame counter */
+    .frame-counter {
+      position: absolute; bottom: 32px; right: 32px; z-index: 40;
+      border-radius: 9999px; padding: 6px 12px;
+    }
+    .frame-counter span {
+      color: rgba(255,255,255,0.25); font-size: 10px; font-family: monospace; letter-spacing: 0.1em;
+    }
+
+    /* ── Traveling Bottle ── */
+    #traveling-bottle {
+      position: fixed; z-index: 40; pointer-events: none;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+    #traveling-bottle.visible { opacity: 1; }
+    #traveling-bottle img {
+      width: 360px; height: auto; object-fit: contain;
+      filter: drop-shadow(0 20px 40px rgba(0,0,0,0.5));
+    }
+    @media (min-width: 768px) { #traveling-bottle img { width: 440px; } }
+    @media (min-width: 1024px) { #traveling-bottle img { width: 520px; } }
+    .bottle-glow {
+      position: absolute; inset: -40px; border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(255,193,7,0.3) 0%, transparent 70%);
+      filter: blur(30px); opacity: 0; transition: opacity 0.5s;
+    }
+    .bottle-shadow {
+      position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%);
+      width: 60%; height: 20px; border-radius: 50%;
+      background: rgba(0,0,0,0.5); filter: blur(12px);
+      opacity: 0; transition: opacity 0.3s;
+    }
+
+    /* ── Post-Sequence Content ── */
+    #post-sequence {
+      position: relative;
+      background: linear-gradient(180deg, #1A0A00 0%, #0D0500 40%, #0A0300 100%);
+    }
+    .post-glow-top {
+      position: absolute; top: 0; left: 0; right: 0; height: 160px; pointer-events: none;
+      background: linear-gradient(180deg, rgba(255,87,34,0.15) 0%, transparent 100%);
+    }
+
+    .content-section {
+      min-height: 100vh; display: flex; align-items: center;
+      padding: 128px 32px;
+    }
+    @media (min-width: 768px) { .content-section { padding: 128px 64px; } }
+    @media (min-width: 1024px) { .content-section { padding: 128px 96px; } }
+
+    .reveal {
+      opacity: 0; transform: translateY(40px);
+      transition: opacity 0.9s cubic-bezier(0.16,1,0.3,1), transform 0.9s cubic-bezier(0.16,1,0.3,1);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    .section-eyebrow { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+    .section-eyebrow .line { width: 32px; height: 1px; }
+    .section-eyebrow .text { font-size: 11px; letter-spacing: 0.4em; text-transform: uppercase; font-weight: 500; }
+
+    .section-headline {
+      font-family: var(--font-display); font-size: clamp(40px, 6vw, 72px);
+      font-weight: 900; color: #fff; line-height: 1; margin-bottom: 24px;
+    }
+    .section-body {
+      color: rgba(255,255,255,0.6); font-size: 16px; line-height: 1.7;
+      max-width: 440px;
+    }
+
+    /* Highlight bars */
+    .highlight-bars { display: flex; flex-direction: column; gap: 24px; margin-top: 48px; }
+    .hl-bar-header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
+    .hl-bar-label { color: #fff; font-size: 14px; font-weight: 500; }
+    .hl-bar-value { color: var(--frooto-yellow); font-family: var(--font-display); font-size: 14px; font-weight: 700; }
+    .hl-bar-unit { color: rgba(255,255,255,0.4); font-size: 12px; font-weight: 400; margin-left: 4px; }
+    .hl-bar-track { height: 6px; border-radius: 3px; background: rgba(255,255,255,0.1); overflow: hidden; }
+    .hl-bar-fill {
+      height: 100%; border-radius: 3px;
+      background: linear-gradient(90deg, #FFC107, #FF5722);
+      width: 0; transition: width 1.2s cubic-bezier(0.16,1,0.3,1);
+    }
+    .hl-bar-fill.animated { /* width set via JS */ }
+
+    /* Sourcing section — right aligned */
+    .content-section.right .section-inner { margin-left: auto; max-width: 540px; }
+    .content-section.right .section-eyebrow { justify-content: flex-start; }
+    .content-section.right .section-eyebrow .text { color: var(--frooto-green); }
+    .content-section.right .section-eyebrow .line { background: var(--frooto-green); }
+
+    blockquote {
+      border-left: 2px solid var(--frooto-yellow); padding-left: 24px; padding-top: 8px; padding-bottom: 8px; margin-top: 40px;
+    }
+    blockquote p {
+      color: rgba(255,255,255,0.8); font-family: var(--font-display);
+      font-style: italic; font-size: 18px; line-height: 1.5;
+    }
+    blockquote cite {
+      color: rgba(255,255,255,0.3); font-size: 12px; font-style: normal; display: block; margin-top: 8px;
+    }
+
+    /* Specs grid */
+    .specs-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;
+      padding: 80px 32px; max-width: 1024px; margin: 0 auto;
+    }
+    @media (min-width: 768px) { .specs-grid { grid-template-columns: repeat(3, 1fr); padding: 80px 64px; } }
+    @media (min-width: 1024px) { .specs-grid { grid-template-columns: repeat(5, 1fr); } }
+    .spec-card {
+      border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 8px;
+      opacity: 0; transform: translateY(20px) scale(0.95);
+      transition: opacity 0.6s cubic-bezier(0.16,1,0.3,1), transform 0.6s cubic-bezier(0.16,1,0.3,1), border-color 0.2s;
+    }
+    .spec-card.visible { opacity: 1; transform: translateY(0) scale(1); }
+    .spec-card:hover { border-color: rgba(255,193,7,0.4); }
+    .spec-icon { font-size: 30px; }
+    .spec-label { color: #fff; font-size: 12px; font-weight: 700; line-height: 1.3; }
+    .spec-value { color: rgba(255,255,255,0.4); font-size: 10px; line-height: 1.4; }
+
+    /* Decorative separator */
+    .separator {
+      display: flex; align-items: center; justify-content: center; padding: 64px 32px;
+    }
+    .separator-inner { display: flex; align-items: center; gap: 16px; max-width: 400px; width: 100%; }
+    .separator-line-l { flex: 1; height: 1px; background: linear-gradient(to right, transparent, rgba(255,193,7,0.3)); }
+    .separator-line-r { flex: 1; height: 1px; background: linear-gradient(to left, transparent, rgba(255,193,7,0.3)); }
+    .separator-dot { border-radius: 50%; background: rgba(255,193,7,0.4); }
+    .separator-dot.sm { width: 8px; height: 8px; }
+    .separator-dot.md { width: 12px; height: 12px; background: rgba(255,193,7,0.6); }
+
+    /* ── Final CTA ── */
+    #final-cta {
+      position: relative; min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 160px 32px; overflow: hidden;
+      background: radial-gradient(ellipse at center bottom, #FF8F00 0%, #E64A19 30%, #1A0A00 70%);
+    }
+    .cta-rings { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+    .cta-ring {
+      position: absolute; border-radius: 50%; border: 1px solid rgba(255,193,7,0.1);
+      opacity: 0; transform: scale(0.8);
+      transition: opacity 1.5s ease, transform 1.5s ease;
+    }
+    .cta-ring.visible { opacity: 1; transform: scale(1); }
+
+    .cta-bottle {
+      position: relative; z-index: 10; margin-bottom: 48px;
+      opacity: 0; transform: translateY(60px);
+      transition: opacity 1.2s cubic-bezier(0.16,1,0.3,1), transform 1.2s cubic-bezier(0.16,1,0.3,1);
+    }
+    .cta-bottle.visible { opacity: 1; transform: translateY(0); }
+    .cta-bottle-glow {
+      position: absolute; bottom: -32px; left: 50%; transform: translateX(-50%);
+      width: 200px; height: 40px; border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(255,193,7,0.5), transparent);
+      filter: blur(20px);
+    }
+    .cta-bottle img {
+      position: relative; z-index: 10; width: 400px; height: auto;
+      filter: drop-shadow(0 20px 40px rgba(0,0,0,0.5));
+      animation: bottleFloat 4s ease-in-out infinite;
+    }
+    @media (min-width: 768px) { .cta-bottle img { width: 480px; } }
+    @keyframes bottleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+
+    .cta-text {
+      position: relative; z-index: 10; text-align: center; max-width: 768px;
+      opacity: 0; transform: translateY(40px);
+      transition: opacity 1s cubic-bezier(0.16,1,0.3,1) 0.3s, transform 1s cubic-bezier(0.16,1,0.3,1) 0.3s;
+    }
+    .cta-text.visible { opacity: 1; transform: translateY(0); }
+    .cta-eyebrow {
+      color: var(--frooto-yellow); font-size: 11px; letter-spacing: 0.5em;
+      text-transform: uppercase; margin-bottom: 24px; opacity: 0.8;
+    }
+    .cta-headline {
+      font-family: var(--font-display); font-size: clamp(32px, 6vw, 72px);
+      font-weight: 900; line-height: 1.1; margin-bottom: 16px;
+    }
+    .cta-bengali {
+      color: rgba(255,193,7,0.8); font-family: var(--font-display);
+      font-size: clamp(20px, 3vw, 32px); font-weight: 700; font-style: italic; margin-bottom: 48px;
+    }
+
+    .cta-buttons { display: flex; flex-direction: column; gap: 16px; align-items: center; margin-bottom: 48px; }
+    @media (min-width: 640px) { .cta-buttons { flex-direction: row; justify-content: center; } }
+    .cta-btn {
+      border: none; border-radius: 16px; padding: 16px 32px; min-width: 200px; cursor: pointer;
+      font-family: var(--font-body); transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .cta-btn:hover { transform: scale(1.04) translateY(-2px); }
+    .cta-btn:active { transform: scale(0.97); }
+    .cta-btn.primary {
+      background: linear-gradient(135deg, #FFC107 0%, #FF5722 100%);
+      box-shadow: 0 8px 30px rgba(255,87,34,0.3);
+    }
+    .cta-btn.secondary {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,193,7,0.3);
+    }
+    .cta-btn .price {
+      font-family: var(--font-display); font-size: 30px; font-weight: 900;
+      color: #fff;
+    }
+    .cta-btn.secondary .price { color: var(--frooto-yellow); }
+    .cta-btn .label { font-size: 14px; color: rgba(255,255,255,0.8); }
+    .cta-btn.secondary .label { color: rgba(255,255,255,0.5); }
+
+    .cta-certs { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+    .cta-cert {
+      border-radius: 9999px; padding: 4px 12px;
+      color: rgba(255,255,255,0.4); font-size: 10px; letter-spacing: 0.08em;
+    }
+
+    /* ── Footer ── */
+    footer {
+      position: relative; background: rgba(0,0,0,0.6);
+      border-top: 1px solid rgba(255,193,7,0.1); padding: 64px 32px;
+    }
+    @media (min-width: 768px) { footer { padding: 64px; } }
+    .footer-grid {
+      max-width: 1280px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr; gap: 48px; margin-bottom: 48px;
+    }
+    @media (min-width: 768px) { .footer-grid { grid-template-columns: repeat(3, 1fr); } }
+    .footer-brand { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+    .footer-brand-icon {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: linear-gradient(135deg, #FFC107, #FF5722);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display); font-size: 12px; font-weight: 900; color: #fff;
+    }
+    .footer-brand-text { font-family: var(--font-display); font-weight: 900; color: #fff; }
+    .footer-desc { color: rgba(255,255,255,0.4); font-size: 14px; line-height: 1.6; max-width: 280px; }
+    .footer-heading {
+      color: rgba(255,255,255,0.6); font-size: 10px; letter-spacing: 0.3em;
+      text-transform: uppercase; margin-bottom: 16px;
+    }
+    .footer-address { color: rgba(255,255,255,0.4); font-size: 14px; line-height: 1.6; }
+    .footer-cert-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .footer-cert {
+      border-radius: 8px; padding: 6px 12px;
+      color: rgba(255,255,255,0.5); font-size: 12px;
+    }
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.05); padding-top: 32px;
+      display: flex; flex-direction: column; gap: 16px; align-items: center;
+      max-width: 1280px; margin: 0 auto;
+    }
+    @media (min-width: 768px) { .footer-bottom { flex-direction: row; justify-content: space-between; } }
+    .footer-copy { color: rgba(255,255,255,0.2); font-size: 12px; }
+    .footer-love { color: rgba(255,255,255,0.2); font-size: 12px; }
+    .footer-love span { color: var(--frooto-yellow); }
+    .footer-social { display: flex; gap: 16px; }
+    .footer-social a {
+      color: rgba(255,255,255,0.2); font-size: 12px; text-decoration: none; transition: color 0.2s;
+    }
+    .footer-social a:hover { color: var(--frooto-yellow); }
+  </style>
+</head>
+<body>
+
+<!-- Progress Bar -->
+<div id="progress-bar"></div>
+
+<!-- Background Gradient -->
+<div id="bg-gradient"></div>
+
+<!-- Loader -->
+<div id="loader">
+  <div style="position:relative;margin-bottom:32px">
+    <svg viewBox="0 0 100 100" style="transform:rotate(-90deg)">
+      <circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,193,7,0.15)" stroke-width="4"/>
+      <circle id="loader-ring" cx="50" cy="50" r="44" fill="none" stroke="#FFC107" stroke-width="4"
+        stroke-linecap="round" stroke-dasharray="276.46" stroke-dashoffset="276.46" style="transition:stroke-dashoffset 0.3s ease"/>
+    </svg>
+    <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">
+      <span class="loader-pct" id="loader-pct">0%</span>
+    </div>
+  </div>
+  <p class="loader-label">Loading Frooto Experience</p>
+  <p class="loader-count" id="loader-count">0 / 92 frames</p>
+</div>
+
+<!-- Navbar -->
+<header id="navbar">
+  <div class="nav-inner" id="nav-inner">
+    <div class="nav-content">
+      <div class="nav-logo">
+        <div class="nav-logo-icon">P</div>
+        <div class="nav-logo-text">PRAN <span class="text-gradient-mango">Frooto</span></div>
+      </div>
+      <nav class="nav-links">
+        <button onclick="document.getElementById('hero-canvas').scrollIntoView({behavior:'smooth'})">Story</button>
+        <button onclick="document.getElementById('nutrition').scrollIntoView({behavior:'smooth'})">Nutrition</button>
+        <button onclick="document.getElementById('sourcing').scrollIntoView({behavior:'smooth'})">Sourcing</button>
+      </nav>
+      <button class="nav-cta" id="navbar-buy-now">
+        <span class="nav-cta-inner">
+          <span style="font-size:16px;line-height:1">৳35</span>
+          <span class="nav-cta-sep"></span>
+          <span>BUY NOW</span>
+        </span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- PHASE 1: Hero Canvas -->
+<section id="hero-canvas">
+  <div class="hero-sticky">
+    <div class="hero-bg"></div>
+    <canvas id="sequence-canvas"></canvas>
+    <div class="hero-vignette"></div>
+
+    <!-- Overlays -->
+    <div class="overlay-container">
+      <!-- Brand -->
+      <div class="brand-mark">
+        <div class="brand-top">
+          <span class="pran">PRAN</span>
+          <span class="sep"></span>
+          <span class="country">Bangladesh</span>
+        </div>
+        <h1 class="brand-frooto"><span class="text-gradient-mango">Frooto</span></h1>
+      </div>
+
+      <!-- #1 Badge -->
+      <div class="badge-one">
+        <div class="badge-ring">
+          <div class="badge-inner">
+            <span class="num">#1</span>
+            <span class="txt">MANGO<br>DRINK</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Story 0 -->
+      <div class="story-overlay" id="story-0">
+        <div class="story-accent"><div class="line"></div><span class="label">From Root to Bottle</span></div>
+        <h2 class="story-headline">Pure Rajshahi Mangoes.</h2>
+        <p class="story-subline">Sourced from the sun-kissed orchards of northern Bangladesh</p>
+      </div>
+      <!-- Story 1 -->
+      <div class="story-overlay" id="story-1">
+        <div class="story-accent"><div class="line"></div><span class="label">Nature's Finest</span></div>
+        <h2 class="story-headline">Burst of Real Refreshment.</h2>
+        <p class="story-subline">Every sip carries the essence of summer in Bangladesh</p>
+      </div>
+      <!-- Story 2 -->
+      <div class="story-overlay" id="story-2">
+        <div class="story-accent"><div class="line"></div><span class="label">#1 Since 1981</span></div>
+        <h2 class="story-headline">Bangladesh's No. 1 Mango Drink.</h2>
+        <p class="story-subline">Trusted by millions of families across the nation since 1981</p>
+      </div>
+
+      <!-- Story dots -->
+      <div class="story-dots">
+        <div class="story-dot active" id="dot-0"></div>
+        <div class="story-dot" id="dot-1"></div>
+        <div class="story-dot" id="dot-2"></div>
+      </div>
+
+      <!-- Price tag -->
+      <div class="price-tag">
+        <div class="price-tag-inner glass-dark">
+          <p class="label">Starting From</p>
+          <p class="amount">৳35</p>
+          <p class="size">250ml</p>
+        </div>
+      </div>
+
+      <!-- Scroll cue -->
+      <div class="scroll-cue">
+        <span>Scroll</span>
+        <div class="line"></div>
+      </div>
+
+      <!-- Frame counter -->
+      <div class="frame-counter glass">
+        <span id="frame-display">01 / 92</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Traveling Bottle -->
+<div id="traveling-bottle">
+  <div class="bottle-glow"></div>
+  <div class="bottle-shadow"></div>
+  <img src="images/Frooto-bottle-static.png" alt="PRAN Frooto Mango Drink Bottle" loading="eager">
+</div>
+
+<!-- PHASE 2: Post-Sequence Content -->
+<section id="post-sequence">
+  <div class="post-glow-top"></div>
+
+  <!-- Nutrition -->
+  <div class="content-section" id="nutrition">
+    <div class="section-inner" style="max-width:540px">
+      <div class="section-eyebrow reveal">
+        <div class="line" style="background:var(--frooto-yellow)"></div>
+        <span class="text" style="color:var(--frooto-yellow)">WHAT'S INSIDE</span>
+      </div>
+      <h2 class="section-headline reveal">Nutrition &amp; Quality</h2>
+      <p class="section-body reveal">Every drop of Frooto is packed with the goodness of real mango pulp, carefully balanced with essential nutrients. Our proprietary cold-press technique locks in the natural sweetness and vitamins from peak-harvest Rajshahi mangoes.</p>
+      <div class="highlight-bars reveal" id="hl-bars">
+        <div class="hl-item">
+          <div class="hl-bar-header"><span class="hl-bar-label">Mango Pulp</span><span class="hl-bar-value">25<span class="hl-bar-unit">% Real Content</span></span></div>
+          <div class="hl-bar-track"><div class="hl-bar-fill" data-width="25"></div></div>
+        </div>
+        <div class="hl-item">
+          <div class="hl-bar-header"><span class="hl-bar-label">Vitamin A</span><span class="hl-bar-value">15<span class="hl-bar-unit">% Daily Value</span></span></div>
+          <div class="hl-bar-track"><div class="hl-bar-fill" data-width="15"></div></div>
+        </div>
+        <div class="hl-item">
+          <div class="hl-bar-header"><span class="hl-bar-label">Natural Sugars</span><span class="hl-bar-value">100<span class="hl-bar-unit">% From Fruit</span></span></div>
+          <div class="hl-bar-track"><div class="hl-bar-fill" data-width="100"></div></div>
+        </div>
+        <div class="hl-item">
+          <div class="hl-bar-header"><span class="hl-bar-label">Artificial Colors</span><span class="hl-bar-value">0<span class="hl-bar-unit">% Added</span></span></div>
+          <div class="hl-bar-track"><div class="hl-bar-fill" data-width="0"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sourcing -->
+  <div class="content-section right" id="sourcing">
+    <div class="section-inner">
+      <div class="section-eyebrow reveal">
+        <span class="text">THE TASTE OF BENGAL</span>
+        <div class="line"></div>
+      </div>
+      <h2 class="section-headline reveal">From Orchard to You</h2>
+      <p class="section-body reveal">Every year during peak mango season, our team travels to the legendary mango orchards of Rajshahi, Chapainawabganj, and Natore — the mango belt of Bangladesh. We handpick only the ripest Fazli, Langra, and Himsagar varieties at peak sweetness. This dedication to authentic sourcing is why Frooto tastes like home.</p>
+      <div class="reveal" style="display: flex; align-items: center; gap: 32px; margin-top: 40px;">
+        <blockquote style="margin-top: 0; flex: 1;">
+          <p>"When I drink Frooto, it reminds me of my grandfather's mango garden."</p>
+          <cite>— Dhaka, Bangladesh</cite>
+        </blockquote>
+        <img src="images/Frooto-bottle-static.png" alt="Frooto Bottle" style="width: 120px; height: auto; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.5)); transform: rotate(10deg);">
+      </div>
+    </div>
+  </div>
+
+  <!-- Specs Grid -->
+  <div class="specs-grid" id="specs-grid">
+    <div class="spec-card glass-dark"><span class="spec-icon">🥭</span><p class="spec-label">Real Mango Pulp</p><p class="spec-value">Made with authentic Rajshahi mango pulp</p></div>
+    <div class="spec-card glass-dark"><span class="spec-icon">🌟</span><p class="spec-label">Vitamin A Enriched</p><p class="spec-value">Fortified with essential Vitamin A</p></div>
+    <div class="spec-card glass-dark"><span class="spec-icon">✅</span><p class="spec-label">Pure Quality Control</p><p class="spec-value">ISO certified manufacturing standards</p></div>
+    <div class="spec-card glass-dark"><span class="spec-icon">🚫</span><p class="spec-label">Zero Artificial Colors</p><p class="spec-value">100% natural mango color</p></div>
+    <div class="spec-card glass-dark"><span class="spec-icon">💯</span><p class="spec-label">100% Refreshing Taste</p><p class="spec-value">Authentic Bangladeshi mango flavor</p></div>
+  </div>
+
+  <!-- Separator -->
+  <div class="separator">
+    <div class="separator-inner">
+      <div class="separator-line-l"></div>
+      <div class="separator-dot sm"></div>
+      <div class="separator-dot md"></div>
+      <div class="separator-dot sm"></div>
+      <div class="separator-line-r"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Final CTA -->
+<section id="final-cta">
+  <div class="cta-rings">
+    <div class="cta-ring" style="width:400px;height:400px;transition-delay:0s"></div>
+    <div class="cta-ring" style="width:600px;height:600px;transition-delay:0.15s"></div>
+    <div class="cta-ring" style="width:800px;height:800px;transition-delay:0.3s"></div>
+    <div class="cta-ring" style="width:1000px;height:1000px;transition-delay:0.45s"></div>
+  </div>
+  <div class="cta-bottle">
+    <div class="cta-bottle-glow"></div>
+    <img src="images/Frooto-bottle-static.png" alt="PRAN Frooto" loading="lazy">
+  </div>
+  <div class="cta-text">
+    <p class="cta-eyebrow">Bangladesh's Finest</p>
+    <h2 class="cta-headline">REAL MANGO,<br><span class="text-gradient-mango">REAL REFRESHMENT.</span></h2>
+    <p class="cta-bengali">Shot i Shuddho Maango!</p>
+    <div class="cta-buttons">
+      <button class="cta-btn primary" id="buy-250ml">
+        <div class="price">৳35</div>
+        <div class="label">250ml — On-the-Go</div>
+      </button>
+      <button class="cta-btn secondary" id="buy-500ml">
+        <div class="price">৳60</div>
+        <div class="label">500ml — Family Size</div>
+      </button>
+    </div>
+    <div class="cta-certs">
+      <span class="cta-cert glass">ISO 22000:2018</span>
+      <span class="cta-cert glass">BSTI Certified</span>
+      <span class="cta-cert glass">Halal Certified</span>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand">
+        <div class="footer-brand-icon">P</div>
+        <span class="footer-brand-text">PRAN <span class="text-gradient-mango">Frooto</span></span>
+      </div>
+      <p class="footer-desc">Real mango refreshment from the heart of Bangladesh. Since 1981.</p>
+    </div>
+    <div>
+      <h3 class="footer-heading">Contact</h3>
+      <p class="footer-address">PRAN Group<br>PRAN-RFL Centre, 105 Bir Uttam Rafiqul Islam Avenue, Dhaka-1212<br>Bangladesh</p>
+    </div>
+    <div>
+      <h3 class="footer-heading">Certified Quality</h3>
+      <div class="footer-cert-list">
+        <span class="footer-cert glass-dark">ISO 22000:2018</span>
+        <span class="footer-cert glass-dark">BSTI Certified</span>
+        <span class="footer-cert glass-dark">Halal Certified</span>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p class="footer-copy">© 2025 PRAN Group. All rights reserved.</p>
+    <p class="footer-love">Made with <span>♥</span> in Bangladesh</p>
+    <div class="footer-social">
+      <a href="https://www.facebook.com/PRANFrooto" target="_blank" rel="noopener noreferrer">Facebook</a>
+      <a href="https://www.instagram.com/pranfrooto" target="_blank" rel="noopener noreferrer">Instagram</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ── Frame Manifest ──
+const FRAMES = [
+  "frame_00_delay-0.066s.webp","frame_01_delay-0.067s.webp","frame_02_delay-0.067s.webp",
+  "frame_03_delay-0.066s.webp","frame_04_delay-0.067s.webp","frame_05_delay-0.067s.webp",
+  "frame_06_delay-0.066s.webp","frame_07_delay-0.067s.webp","frame_08_delay-0.067s.webp",
+  "frame_09_delay-0.066s.webp","frame_10_delay-0.067s.webp","frame_11_delay-0.067s.webp",
+  "frame_12_delay-0.066s.webp","frame_13_delay-0.067s.webp","frame_14_delay-0.067s.webp",
+  "frame_15_delay-0.066s.webp","frame_16_delay-0.067s.webp","frame_17_delay-0.067s.webp",
+  "frame_18_delay-0.066s.webp","frame_19_delay-0.067s.webp","frame_20_delay-0.067s.webp",
+  "frame_21_delay-0.066s.webp","frame_22_delay-0.067s.webp","frame_23_delay-0.067s.webp",
+  "frame_24_delay-0.066s.webp","frame_25_delay-0.067s.webp","frame_26_delay-0.067s.webp",
+  "frame_27_delay-0.066s.webp","frame_28_delay-0.067s.webp","frame_29_delay-0.067s.webp",
+  "frame_30_delay-0.066s.webp","frame_31_delay-0.067s.webp","frame_32_delay-0.067s.webp",
+  "frame_33_delay-0.066s.webp","frame_34_delay-0.067s.webp","frame_35_delay-0.067s.webp",
+  "frame_36_delay-0.066s.webp","frame_37_delay-0.067s.webp","frame_38_delay-0.067s.webp",
+  "frame_39_delay-0.066s.webp","frame_40_delay-0.067s.webp","frame_41_delay-0.067s.webp",
+  "frame_42_delay-0.066s.webp","frame_43_delay-0.067s.webp","frame_44_delay-0.067s.webp",
+  "frame_45_delay-0.066s.webp","frame_46_delay-0.067s.webp","frame_47_delay-0.067s.webp",
+  "frame_48_delay-0.066s.webp","frame_49_delay-0.067s.webp","frame_50_delay-0.067s.webp",
+  "frame_51_delay-0.066s.webp","frame_52_delay-0.067s.webp","frame_53_delay-0.067s.webp",
+  "frame_54_delay-0.066s.webp","frame_55_delay-0.067s.webp","frame_56_delay-0.067s.webp",
+  "frame_57_delay-0.066s.webp","frame_58_delay-0.067s.webp","frame_59_delay-0.067s.webp",
+  "frame_60_delay-0.066s.webp","frame_61_delay-0.067s.webp","frame_62_delay-0.067s.webp",
+  "frame_63_delay-0.066s.webp","frame_64_delay-0.067s.webp","frame_65_delay-0.067s.webp",
+  "frame_66_delay-0.066s.webp","frame_67_delay-0.067s.webp","frame_68_delay-0.067s.webp",
+  "frame_69_delay-0.066s.webp","frame_70_delay-0.067s.webp","frame_71_delay-0.067s.webp",
+  "frame_72_delay-0.066s.webp","frame_73_delay-0.067s.webp","frame_74_delay-0.067s.webp",
+  "frame_75_delay-0.066s.webp","frame_76_delay-0.067s.webp","frame_77_delay-0.067s.webp",
+  "frame_78_delay-0.066s.webp","frame_79_delay-0.067s.webp","frame_80_delay-0.067s.webp",
+  "frame_81_delay-0.066s.webp","frame_82_delay-0.067s.webp","frame_83_delay-0.067s.webp",
+  "frame_84_delay-0.066s.webp","frame_85_delay-0.067s.webp","frame_86_delay-0.067s.webp",
+  "frame_87_delay-0.066s.webp","frame_88_delay-0.067s.webp","frame_89_delay-0.067s.webp",
+  "frame_90_delay-0.066s.webp","frame_91_delay-0.066s.webp"
+];
+const TOTAL = FRAMES.length;
+const images = [];
+let loadedCount = 0;
+let isLoaded = false;
+let currentFrame = 0;
+let currentStory = -1;
+let rafId = null;
+let bottleVisible = false;
+
+// DOM refs
+const canvas = document.getElementById('sequence-canvas');
+const ctx = canvas.getContext('2d');
+const loader = document.getElementById('loader');
+const loaderRing = document.getElementById('loader-ring');
+const loaderPct = document.getElementById('loader-pct');
+const loaderCountEl = document.getElementById('loader-count');
+const progressBar = document.getElementById('progress-bar');
+const bgGradient = document.getElementById('bg-gradient');
+const navInner = document.getElementById('nav-inner');
+const frameDisplay = document.getElementById('frame-display');
+const travelingBottle = document.getElementById('traveling-bottle');
+const heroSection = document.getElementById('hero-canvas');
+const postSection = document.getElementById('post-sequence');
+
+const CIRCUMFERENCE = 2 * Math.PI * 44;
+
+// ── Canvas resize ──
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  if (isLoaded) drawFrame(currentFrame);
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+// ── Draw frame (object-fit: contain) ──
+function drawFrame(idx) {
+  const img = images[Math.min(Math.max(idx, 0), TOTAL - 1)];
+  if (!img || !img.complete || img.naturalWidth === 0) return;
+  const cw = canvas.width, ch = canvas.height;
+  const imgA = img.naturalWidth / img.naturalHeight;
+  const canA = cw / ch;
+  let dw, dh, dx, dy;
+  if (imgA > canA) { dw = cw; dh = cw / imgA; dx = 0; dy = (ch - dh) / 2; }
+  else { dh = ch; dw = ch * imgA; dx = (cw - dw) / 2; dy = 0; }
+  ctx.clearRect(0, 0, cw, ch);
+  ctx.drawImage(img, dx, dy, dw, dh);
+}
+
+// ── Preload ──
+for (let i = 0; i < TOTAL; i++) {
+  const img = new Image();
+  img.src = 'images/sequence/' + FRAMES[i];
+  img.onload = img.onerror = () => {
+    loadedCount++;
+    const pct = (loadedCount / TOTAL) * 100;
+    loaderRing.setAttribute('stroke-dashoffset', String(CIRCUMFERENCE * (1 - pct / 100)));
+    loaderPct.textContent = Math.round(pct) + '%';
+    loaderCountEl.textContent = loadedCount + ' / ' + TOTAL + ' frames';
+    if (loadedCount === TOTAL) {
+      isLoaded = true;
+      drawFrame(0);
+      loader.classList.add('hidden');
+    }
+  };
+  images.push(img);
+}
+
+// ── Spring utility for traveling bottle ──
+class Spring {
+  constructor(stiffness, damping) {
+    this.stiffness = stiffness;
+    this.damping = damping;
+    this.value = 0;
+    this.velocity = 0;
+    this.target = 0;
+  }
+  update(dt) {
+    const force = -this.stiffness * (this.value - this.target);
+    const dampForce = -this.damping * this.velocity;
+    this.velocity += (force + dampForce) * dt;
+    this.value += this.velocity * dt;
+    return this.value;
+  }
+  setTarget(t) { this.target = t; }
+}
+
+// Springs for bottle
+const springX = new Spring(60, 12);
+const springY = new Spring(60, 12);
+const springRotate = new Spring(60, 12);
+const springScale = new Spring(60, 12);
+springScale.value = 0.8;
+
+// ── Interpolation helper ──
+function lerp(stops, values, t) {
+  if (t <= stops[0]) return values[0];
+  if (t >= stops[stops.length - 1]) return values[values.length - 1];
+  for (let i = 0; i < stops.length - 1; i++) {
+    if (t >= stops[i] && t <= stops[i + 1]) {
+      const local = (t - stops[i]) / (stops[i + 1] - stops[i]);
+      return values[i] + (values[i + 1] - values[i]) * local;
+    }
+  }
+  return values[values.length - 1];
+}
+
+// ── Story overlay management ──
+function setStory(idx) {
+  if (idx === currentStory) return;
+  currentStory = idx;
+  for (let i = 0; i < 3; i++) {
+    const el = document.getElementById('story-' + i);
+    const dot = document.getElementById('dot-' + i);
+    if (i === idx) { el.classList.add('active'); dot.classList.add('active'); }
+    else { el.classList.remove('active'); dot.classList.remove('active'); }
+  }
+}
+
+// ── Scroll handler ──
+let lastTime = performance.now();
+
+function onScroll() {
+  const scrollY = window.scrollY;
+  const docH = document.documentElement.scrollHeight - window.innerHeight;
+  const pageProgress = docH > 0 ? scrollY / docH : 0;
+
+  // Progress bar
+  progressBar.style.transform = 'scaleX(' + pageProgress + ')';
+
+  // Bg gradient
+  bgGradient.style.opacity = String(Math.min(1, pageProgress / 0.15));
+
+  // Navbar scroll state
+  if (scrollY > 80) navInner.classList.add('scrolled');
+  else navInner.classList.remove('scrolled');
+
+  // Hero canvas frame
+  const heroRect = heroSection.getBoundingClientRect();
+  const heroH = heroSection.offsetHeight - window.innerHeight;
+  if (heroH > 0) {
+    const heroProgress = Math.min(1, Math.max(0, -heroRect.top / heroH));
+
+    if (isLoaded) {
+      const frameIdx = Math.min(Math.floor(heroProgress * (TOTAL - 1)), TOTAL - 1);
+      if (frameIdx !== currentFrame) {
+        currentFrame = frameIdx;
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(() => drawFrame(frameIdx));
+      }
+      frameDisplay.textContent = String(frameIdx + 1).padStart(2, '0') + ' / ' + TOTAL;
+    }
+
+    // Story sections
+    if (heroProgress < 0.28) setStory(0);
+    else if (heroProgress < 0.66) setStory(1);
+    else setStory(2);
+  }
+
+  // Traveling bottle visibility
+  const heroBottom = heroRect.bottom;
+  const shouldShow = heroBottom < 0;
+  if (shouldShow && !bottleVisible) {
+    travelingBottle.classList.add('visible');
+    bottleVisible = true;
+  } else if (!shouldShow && bottleVisible) {
+    travelingBottle.classList.remove('visible');
+    bottleVisible = false;
+  }
+
+  // Traveling bottle transforms
+  if (bottleVisible && postSection) {
+    const postRect = postSection.getBoundingClientRect();
+    const postH = postSection.offsetHeight;
+    // Progress: 0 when post-sequence top enters bottom of viewport, 1 when its bottom reaches bottom of viewport
+    const postProgress = Math.min(1, Math.max(0, (window.innerHeight - postRect.top) / (postH + window.innerHeight)));
+
+    const targetX = lerp([0, 0.3, 0.6, 0.85, 1], [45, 30, 8, 0, 0], postProgress);
+    const targetY = lerp([0, 0.3, 0.6, 0.85, 1], [-8, 4, -4, 8, 16], postProgress);
+    const targetR = lerp([0, 0.25, 0.5, 0.75, 1], [12, -8, 5, -3, 0], postProgress);
+    const targetS = lerp([0, 0.25, 0.45, 0.55, 0.7, 1], [0.8, 1.05, 0.33, 0.33, 1.0, 1.0], postProgress);
+
+    springX.setTarget(targetX);
+    springY.setTarget(targetY);
+    springRotate.setTarget(targetR);
+    springScale.setTarget(targetS);
+
+    // Glow and shadow near end
+    const glow = travelingBottle.querySelector('.bottle-glow');
+    const shadow = travelingBottle.querySelector('.bottle-shadow');
+    glow.style.opacity = String(Math.max(0, (postProgress - 0.85) / 0.15));
+    shadow.style.opacity = String(Math.max(0, (postProgress - 0.7) / 0.3) * 0.8);
+  }
+}
+
+// Spring animation loop
+function springLoop() {
+  const now = performance.now();
+  const dt = Math.min((now - lastTime) / 1000, 0.05);
+  lastTime = now;
+
+  if (bottleVisible) {
+    const x = springX.update(dt);
+    const y = springY.update(dt);
+    const r = springRotate.update(dt);
+    const s = springScale.update(dt);
+    travelingBottle.style.transform =
+      'translate(-50%, -50%) translateX(' + x + 'vw) translateY(' + y + 'vh) rotate(' + r + 'deg) scale(' + s + ')';
+  }
+
+  requestAnimationFrame(springLoop);
+}
+requestAnimationFrame(springLoop);
+
+window.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+
+// ── Intersection Observer for reveals ──
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      // Animate highlight bars
+      if (entry.target.id === 'hl-bars' || entry.target.closest('#hl-bars')) {
+        setTimeout(() => {
+          document.querySelectorAll('.hl-bar-fill').forEach((bar, i) => {
+            setTimeout(() => {
+              bar.style.width = bar.dataset.width + '%';
+            }, i * 100 + 300);
+          });
+        }, 200);
+      }
+      revealObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0, rootMargin: '-100px' });
+
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+// Highlight bars observer
+const hlBars = document.getElementById('hl-bars');
+if (hlBars) {
+  const hlObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        document.querySelectorAll('.hl-bar-fill').forEach((bar, i) => {
+          setTimeout(() => { bar.style.width = bar.dataset.width + '%'; }, i * 100 + 500);
+        });
+        hlObserver.unobserve(entry.target);
+      }
+    });
+  }, { rootMargin: '-80px' });
+  hlObserver.observe(hlBars);
+}
+
+// Spec cards observer
+const specObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const cards = entry.target.querySelectorAll('.spec-card');
+      cards.forEach((card, i) => {
+        setTimeout(() => card.classList.add('visible'), i * 80);
+      });
+      specObserver.unobserve(entry.target);
+    }
+  });
+}, { rootMargin: '-80px' });
+const specsGrid = document.getElementById('specs-grid');
+if (specsGrid) specObserver.observe(specsGrid);
+
+// CTA section observer
+const ctaObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.querySelectorAll('.cta-ring').forEach(r => r.classList.add('visible'));
+      entry.target.querySelector('.cta-bottle').classList.add('visible');
+      entry.target.querySelector('.cta-text').classList.add('visible');
+      ctaObserver.unobserve(entry.target);
+    }
+  });
+}, { rootMargin: '-100px' });
+ctaObserver.observe(document.getElementById('final-cta'));
+</script>
+</body>
+</html>
